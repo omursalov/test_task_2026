@@ -5,7 +5,7 @@ public interface IConnector
 {
     public ILogger Logger { get; set; }
     void StartUp(string connectionString);
-    void CreateUser(UserToCreate user);
+    void CreateUser(User user);
     IEnumerable<Property> GetAllProperties();
     IEnumerable<UserProperty> GetUserProperties(string userLogin);
     bool IsUserExists(string userLogin);

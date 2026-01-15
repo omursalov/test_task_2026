@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using TR.Connectors.Api.Entities;
 using TR.Connectors.Api.Interfaces;
+using TR.Connectors.Api.Requests;
 using TR.Connectors.Api.Responses;
 
 namespace TR.Connector
@@ -228,13 +229,13 @@ namespace TR.Connector
             return false;
         }
 
-        public void CreateUser(UserToCreate user)
+        public void CreateUser(User user)
         {
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            var newUser = new CreateUSerDTO()
+            var newUser = new CreateUserRequest()
             {
                 login = user.Login,
                 password = user.HashPassword,

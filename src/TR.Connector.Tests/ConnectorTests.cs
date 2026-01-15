@@ -113,7 +113,7 @@ namespace TR.Connector.Tests
             var isUser = _connector.IsUserExists(login);
             Assert.False(isUser);
 
-            var user = new UserToCreate(login, "Password100")
+            var user = new User(login, "Password100")
             {
                 Properties = new List<UserProperty>()
                 {

@@ -18,9 +18,4 @@
         public string login { get; set; }
         public string status { get; set; }
     }
-
-    public class CreateUSerDTO : UserPropertyData
-    {
-        public string password { get; set; }
-    }
 }

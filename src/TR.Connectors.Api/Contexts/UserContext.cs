@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TR.Connectors.Api.Entities;
 
 namespace TR.Connectors.Api.Contexts
 {
     public class UserContext : DbContext
     {
-        public DbSet<object> Messages { get; set; }
+        public DbSet<User> Users { get; set; }
 
         public UserContext()
         {
@@ -13,7 +14,7 @@ namespace TR.Connectors.Api.Contexts
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite("Data Source=Data/Message.db");
+            optionsBuilder.UseSqlite("Data Source=Data/Avanpost.db");
         }
     }
 }
