@@ -6,7 +6,7 @@ namespace TR.Connector.Tests
     public class ConnectorTests
     {
         private readonly IConnector _connector;
-        private readonly string connectorString = "url=http://localhost:5000;login=login;password=password";
+        private readonly string connectorString = "url=https://localhost:5001/;login=login;password=password";
 
         public ConnectorTests()
         {
