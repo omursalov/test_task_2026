@@ -6,7 +6,7 @@ namespace WebApplication1.Controllers
 {
     [ApiController]
     [Route("api/v1")]
-    public class MainController : ControllerBase
+    public class LoginController : ControllerBase
     {
         /// <summary>
         /// Авторизация

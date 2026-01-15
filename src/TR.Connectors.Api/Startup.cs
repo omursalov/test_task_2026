@@ -14,10 +14,10 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-using (var db = new UserContext())
+/*using (var db = new UserContext())
 {
     db.Database.Migrate();
-}
+}*/
 
 if (app.Environment.IsDevelopment())
 {

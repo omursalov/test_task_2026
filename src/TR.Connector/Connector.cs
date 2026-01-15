@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using TR.Connectors.Api.Entities;
 using TR.Connectors.Api.Interfaces;
+using TR.Connectors.Api.Responses;
 
 namespace TR.Connector
 {

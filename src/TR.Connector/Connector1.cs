@@ -2,37 +2,8 @@
 {
     public partial class Connector
     {
-        //-------TokenResponse------------//
-        class TokenResponseData
-        {
-            public string access_token { get; set; }
-            public int expires_in { get; set; }
-        }
-
-        class TokenResponse
-        {
-            public TokenResponseData data { get; set; }
-            public bool success { get; set; }
-            public object errorText { get; set; }
-            public object count { get; set; }
-        }
-        //-------TokenResponse------------//
-
         //-------RoleResponse------------//
-        class RoleResponseData
-        {
-            public int id { get; set; }
-            public string name { get; set; }
-            public string corporatePhoneNumber { get; set; }
-        }
 
-        class RoleResponse
-        {
-            public List<RoleResponseData> data { get; set; }
-            public bool success { get; set; }
-            public object errorText { get; set; }
-            public int count { get; set; }
-        }
         //-------RoleResponse------------//
 
         //-------RightResponse------------//
@@ -52,15 +23,6 @@
         }
         //-------RightResponse------------//
 
-
-        //-------UserRoleResponse------------//
-        class UserRoleResponse
-        {
-            public List<RoleResponseData> data { get; set; }
-            public bool success { get; set; }
-            public object errorText { get; set; }
-            public int count { get; set; }
-        }
         //-------UserRoleResponse------------//
 
         //-------UserRoleResponse------------//
