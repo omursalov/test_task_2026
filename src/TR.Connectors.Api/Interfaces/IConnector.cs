@@ -4,14 +4,18 @@ namespace TR.Connectors.Api.Interfaces;
 public interface IConnector
 {
     public ILogger Logger { get; set; }
+
     void StartUp(string connectionString);
+
     void CreateUser(User user);
+    bool IsUserExists(string userLogin);
+
     IEnumerable<Property> GetAllProperties();
     IEnumerable<UserProperty> GetUserProperties(string userLogin);
-    bool IsUserExists(string userLogin);
     void UpdateUserProperties(IEnumerable<UserProperty> properties, string userLogin);
-    IEnumerable<Right> GetAllPermissions();
+
+    IDictionary<Guid, string> GetAllPermissions();
     void AddUserPermissions(string userLogin, IEnumerable<string> rightIds);
     void RemoveUserPermissions(string userLogin, IEnumerable<string> rightIds);
-    IEnumerable<string> GetUserPermissions(string userLogin);
+    IDictionary<Guid, string> GetUserPermissions(string userLogin);
 }

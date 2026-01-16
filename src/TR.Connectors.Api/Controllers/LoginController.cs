@@ -26,12 +26,30 @@ namespace WebApplication1.Controllers
         /// <returns>TokenResponse</returns>
         [HttpPost("login")]
         public async Task<TokenResponse> LoginAsync(LoginRequest request)
-            => new TokenResponse
+        {
+            var login = _configuration["Authentication:Login"];
+            var pass = _configuration["Authentication:Pass"];
+
+            if (request.login == login && request.password == pass)
             {
-                data = new TokenResponseData
+                return new TokenResponse
                 {
-                    access_token = JwtSecurity.CreateToken(_configuration, request.login)
-                }
-            };
+                    success = true,
+                    count = 1,
+                    data = new TokenResponseData
+                    {
+                        access_token = JwtSecurity.CreateToken(_configuration, request.login)
+                    }
+                };
+            }
+            else
+            {
+                return new TokenResponse
+                {
+                    success = false,
+                    errorText = "No auth.."
+                };
+            }
+        }
     }
 }

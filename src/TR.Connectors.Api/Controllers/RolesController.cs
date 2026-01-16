@@ -59,7 +59,7 @@ namespace WebApplication1.Controllers
         /// Get all roles
         /// </summary>
         /// <returns>RoleResponse</returns>
-        [HttpGet("~/api/v1/users/roles")]
+        [HttpGet("~/api/v1/roles/all")]
         public async Task<RoleResponse> AllAsync()
         {
             var roles = await _userContext.Roles.ToListAsync();
@@ -67,7 +67,7 @@ namespace WebApplication1.Controllers
             {
                 count = roles.Count,
                 success = true,
-                data = roles.Select(x => new RoleResponseData
+                data = roles.Select(x => new RoleRightResponseItem
                 {
                     id = x.Id,
                     name = x.Name
@@ -87,7 +87,7 @@ namespace WebApplication1.Controllers
             {
                 count = roles.Count,
                 success = true,
-                data = roles.Where(x => userLogin == x.Login).Select(x => new RoleResponseData
+                data = roles.Where(x => userLogin == x.Login).Select(x => new RoleRightResponseItem
                 {
                     id = x.Id,
                     name = x.Name

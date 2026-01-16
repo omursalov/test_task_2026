@@ -10,7 +10,7 @@ namespace TR.Connector.Tests
     public class ConnectorTests
     {
         private readonly IConnector _connector;
-        private readonly string connectorString = "url=https://localhost:5001/;login=login;password=password";
+        private readonly string connectorString = "url=https://localhost:5001/;login=test;password=test";
 
         public ConnectorTests()
         {
@@ -20,6 +20,9 @@ namespace TR.Connector.Tests
             _connector.StartUp(connectorString);
         }
 
+        /// <summary>
+        /// Тест создания пользователя
+        /// </summary>
         [Fact, TestPriority(1)]
         public void Get_CreateUser_Ok()
         {
@@ -49,6 +52,12 @@ namespace TR.Connector.Tests
             Assert.True(isUser);
         }
 
+        /// <summary>
+        /// Создание пользователя со свойством.
+        /// Добавить роль, право.
+        /// Получить по логину пользователя роли и права.
+        /// Удаление роли и права.
+        /// </summary>
         [Fact, TestPriority(2)]
         public void Add_Drop_Permissions_Ok()
         {
@@ -82,70 +91,28 @@ namespace TR.Connector.Tests
             _connector.AddUserPermissions(login, new List<string>() { userRole, userRight });
 
             var userPermissions = _connector.GetUserPermissions(login).ToList();
-            Assert.NotNull(userPermissions.FirstOrDefault(_ => _.Contains(userRole)));
-            Assert.NotNull(userPermissions.FirstOrDefault(_ => _.Contains(userRight)));
+            Assert.NotNull(userPermissions.FirstOrDefault(_ => _.Value.Contains(userRole)));
+            Assert.NotNull(userPermissions.FirstOrDefault(_ => _.Value.Contains(userRight)));
 
             _connector.RemoveUserPermissions(login, new List<string>() { userRole, userRight });
 
             userPermissions = _connector.GetUserPermissions(login).ToList();
-            Assert.Null(userPermissions.FirstOrDefault(_ => _.Contains(userRole)));
-            Assert.Null(userPermissions.FirstOrDefault(_ => _.Contains(userRight)));
+            Assert.Null(userPermissions.FirstOrDefault(_ => _.Value.Contains(userRole)));
+            Assert.Null(userPermissions.FirstOrDefault(_ => _.Value.Contains(userRight)));
         }
 
         [Fact, TestPriority(3)]
-        public void Get_CreatePermission_Ok()
-        {
-            var login = "Login100";
-
-            var isUser = _connector.IsUserExists(login);
-
-            if (isUser)
-            {
-                Assert.True(isUser);
-            }
-            else
-            {
-                var user = new User(login, "Password100")
-                {
-                    Properties = new List<UserProperty>()
-                {
-                    new UserProperty("firstName", "FirstName100"),
-                    new UserProperty("lastName", ""),
-                    new UserProperty("middleName", ""),
-                    new UserProperty("telephoneNumber", ""),
-                    new UserProperty("isLead", ""),
-                }
-                };
-
-                _connector.CreateUser(user);
-
-                isUser = _connector.IsUserExists(login);
-                Assert.True(isUser);
-            }
-        }
-
-        [Fact, TestPriority(4)]
         public void GetAllPermissions_Ok()
         {
-            var permissions = _connector.GetAllPermissions();
-            Assert.NotNull(permissions);
-
-            var ItRole9 = permissions.FirstOrDefault(_ => _.Name == "ITRole9");
-            Assert.Equal("ItRole9", ItRole9.Name);
-
-            var RequestRight5 = permissions.FirstOrDefault(_ => _.Name == "RequestRight5");
-            Assert.Equal("RequestRight5", RequestRight5.Name);
-        }
-
-        [Fact, TestPriority(5)]
-        public void GetUserPermissions_Ok()
-        {
-            var login = "Login3";
-            var permissions = _connector.GetUserPermissions(login).ToList();
+            var permissions = _connector.GetAllPermissions().ToList();
 
             Assert.NotNull(permissions);
-            Assert.NotNull(permissions.FirstOrDefault(_ => _.Contains("ItRole")));
-            Assert.NotNull(permissions.FirstOrDefault(_ => _.Contains("RequestRight")));
+
+            var ItRole9 = permissions.FirstOrDefault(_ => _.Value == "ITRole9");
+            Assert.Equal("ItRole9", ItRole9.Value);
+
+            var RequestRight5 = permissions.FirstOrDefault(_ => _.Value == "RequestRight5");
+            Assert.Equal("RequestRight5", RequestRight5.Value);
         }
 
         [Fact, TestPriority(7)]

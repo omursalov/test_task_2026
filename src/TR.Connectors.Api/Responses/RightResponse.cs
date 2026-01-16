@@ -2,20 +2,14 @@
 {
     public class RightResponse
     {
-        public IList<RightResponseData> data { get; set; }
+        public IList<RoleRightResponseItem> data { get; set; }
         public bool success { get; set; }
-        public object errorText { get; set; }
+        public string errorText { get; set; }
         public int count { get; set; }
 
         public RightResponse()
         {
-            data = new List<RightResponseData>();
+            data = new List<RoleRightResponseItem>();
         }
-    }
-
-    public class RightResponseData
-    {
-        public Guid id { get; set; }
-        public string name { get; set; }
     }
 }

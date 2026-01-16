@@ -43,47 +43,46 @@ namespace TR.Connector
             token = tokenResponse.data.access_token;
         }
 
-        public IEnumerable<Right> GetAllPermissions()
+        public IDictionary<Guid, string> GetAllPermissions()
         {
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            //Получаем ИТРоли
+            // Получаем ИТРоли
             var response = httpClient.GetAsync("api/v1/roles/all").Result;
             var json = response.Content.ReadAsStringAsync().Result;
-            var itRoleResponse = JsonConvert.DeserializeObject<RoleResponse>(json);
-            var itRolePermissions =
-                itRoleResponse.data.Select(_ => new Right($"ItRole,{_.id}", _.name, _.corporatePhoneNumber));
+            var roleResponse = JsonConvert.DeserializeObject<RoleResponse>(json);
 
-            //Получаем права
+            // Получаем права
             response = httpClient.GetAsync("api/v1/rights/all").Result;
             json = response.Content.ReadAsStringAsync().Result;
-            var RightResponse = JsonConvert.DeserializeObject<RoleResponse>(json);
-            var RightPermissions = RightResponse.data.Select(_ =>
-                new Right($"RequestRight,{_.id}", _.name, _.corporatePhoneNumber));
+            var rightResponse = JsonConvert.DeserializeObject<RightResponse>(json);
 
-            return itRolePermissions.Concat(RightPermissions);
+            return roleResponse.data.ToDictionary(x => x.id, y => y.name)
+                .Concat(rightResponse.data.ToDictionary(x => x.id, y => y.name))
+                .ToDictionary(x => x.Key, x => x.Value);
         }
 
-        public IEnumerable<string> GetUserPermissions(string userLogin)
+        public IDictionary<Guid, string> GetUserPermissions(string userLogin)
         {
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            //Получаем ИТРоли
+            // Получаем ИТРоли
             var response = httpClient.GetAsync($"api/v1/users/{userLogin}/roles").Result;
             var json = response.Content.ReadAsStringAsync().Result;
-            var itRoleResponse = JsonConvert.DeserializeObject<UserRoleResponse>(json);
-            var result1 = itRoleResponse.data.Select(_ => $"ItRole,{_.id}").ToList();
+            var roleResponse = JsonConvert.DeserializeObject<RoleResponse>(json);
 
-            //Получаем права
+            // Получаем права
             response = httpClient.GetAsync($"api/v1/users/{userLogin}/rights").Result;
-            var RightResponse = JsonConvert.DeserializeObject<UserRoleResponse>(response.Content.ReadAsStringAsync().Result);
-            var result2 = RightResponse.data.Select(_ => $"RequestRight,{_.id}").ToList();
+            json = response.Content.ReadAsStringAsync().Result;
+            var rightResponse = JsonConvert.DeserializeObject<RightResponse>(json);
 
-            return result1.Concat(result2).ToList();
+            return roleResponse.data.ToDictionary(x => x.id, y => y.name)
+                .Concat(rightResponse.data.ToDictionary(x => x.id, y => y.name))
+                .ToDictionary(x => x.Key, x => x.Value);
         }
 
         public void AddUserPermissions(string userLogin, IEnumerable<string> rights)

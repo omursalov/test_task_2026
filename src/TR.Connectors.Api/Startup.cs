@@ -3,6 +3,7 @@ using System.Reflection;
 using TR.Connectors.Api.Auth;
 using TR.Connectors.Api.Contexts;
 using TR.Connectors.Api.Data;
+using TR.Connectors.Api.Entities;
 
 DataHelper.DeleteDB();
 
@@ -25,10 +26,8 @@ builder.Services.AddTransient<UserContext>();
 
 var app = builder.Build();
 
-using (var db = new UserContext())
-{
-    db.Database.Migrate();
-}
+using var db = new UserContext();
+db.Database.Migrate();
 
 if (app.Environment.IsDevelopment())
 {
