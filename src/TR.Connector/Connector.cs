@@ -42,7 +42,7 @@ namespace TR.Connector
             token = tokenResponse.data.access_token;
         }
 
-        public IEnumerable<Permission> GetAllPermissions()
+        public IEnumerable<Right> GetAllPermissions()
         {
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
@@ -52,13 +52,13 @@ namespace TR.Connector
             var response = httpClient.GetAsync("api/v1/roles/all").Result;
             var itRoleResponse = JsonSerializer.Deserialize<RoleResponse>(response.Content.ReadAsStringAsync().Result);
             var itRolePermissions =
-                itRoleResponse.data.Select(_ => new Permission($"ItRole,{_.id}", _.name, _.corporatePhoneNumber));
+                itRoleResponse.data.Select(_ => new Right($"ItRole,{_.id}", _.name, _.corporatePhoneNumber));
 
             //Получаем права
             response = httpClient.GetAsync("api/v1/rights/all").Result;
             var RightResponse = JsonSerializer.Deserialize<RoleResponse>(response.Content.ReadAsStringAsync().Result);
             var RightPermissions = RightResponse.data.Select(_ =>
-                new Permission($"RequestRight,{_.id}", _.name, _.corporatePhoneNumber));
+                new Right($"RequestRight,{_.id}", _.name, _.corporatePhoneNumber));
 
             return itRolePermissions.Concat(RightPermissions);
         }
@@ -82,7 +82,7 @@ namespace TR.Connector
             return result1.Concat(result2).ToList();
         }
 
-        public void AddUserPermissions(string userLogin, IEnumerable<string> rightIds)
+        public void AddUserPermissions(string userLogin, IEnumerable<string> rights)
         {
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
@@ -101,25 +101,24 @@ namespace TR.Connector
              //Назначаем права.
              else if (user != null && user.status == "Unlock")
              {
-                 foreach (var rightId in rightIds)
+                 foreach (var right in rights)
                  {
-                     var rightStr = rightId.Split(',');
-                     switch (rightStr[0])
+                     switch (right)
                      {
                         case "ItRole":
-                            httpClient.PutAsync($"api/v1/users/{userLogin}/add/role/{rightStr[1]}", null).Wait();
+                            httpClient.PutAsync($"api/v1/users/{userLogin}/add/role/{right}", null).Wait();
                             break;
                         case "RequestRight":
-                            httpClient.PutAsync($"api/v1/users/{userLogin}/add/right/{rightStr[1]}", null).Wait();
+                            httpClient.PutAsync($"api/v1/users/{userLogin}/add/right/{right}", null).Wait();
                             break;
                         default: 
-                            throw new Exception($"Тип доступа {rightStr[0]} не определен");
+                            throw new Exception($"Тип доступа {right} не определен");
                      }
                  }
              }
         }
 
-        public void RemoveUserPermissions(string userLogin, IEnumerable<string> rightIds)
+        public void RemoveUserPermissions(string userLogin, IEnumerable<string> rights)
         {
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
@@ -139,19 +138,18 @@ namespace TR.Connector
              //отзываем права.
             else if (user != null && user.status == "Unlock")
             {
-                foreach (var rightId in rightIds)
+                foreach (var right in rights)
                 {
-                    var rightStr = rightId.Split(',');
-                    switch (rightStr[0])
+                    switch (right)
                     {
                         case "ItRole":
-                            httpClient.DeleteAsync($"api/v1/users/{userLogin}/drop/role/{rightStr[1]}").Wait();
+                            httpClient.DeleteAsync($"api/v1/users/{userLogin}/drop/role/{right}").Wait();
                             break;
                         case "RequestRight":
-                            httpClient.DeleteAsync($"api/v1/users/{userLogin}/drop/right/{rightStr[1]}").Wait();
+                            httpClient.DeleteAsync($"api/v1/users/{userLogin}/drop/right/{right}").Wait();
                             break;
                         default:
-                            throw new Exception($"Тип доступа {rightStr[0]} не определен");
+                            throw new Exception($"Тип доступа {right} не определен");
                     }
                 }
             }

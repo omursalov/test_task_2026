@@ -75,8 +75,10 @@ namespace TR.Connector.Tests
                 isUser = _connector.IsUserExists(login);
             }
 
-            var userRole = "ItRole5";
-            var userRight = "RequestRight5";
+            Assert.True(isUser);
+
+            var userRole = "ItRole";
+            var userRight = "RequestRight";
             _connector.AddUserPermissions(login, new List<string>() { userRole, userRight });
 
             var userPermissions = _connector.GetUserPermissions(login).ToList();

@@ -5,7 +5,7 @@ namespace TR.Connectors.Api.Contexts
 {
     public class RightsContext : DbContext
     {
-        public DbSet<Permission> Rights { get; set; }
+        public DbSet<Right> Rights { get; set; }
 
         public RightsContext()
         {

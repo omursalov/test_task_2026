@@ -1,7 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
+﻿using System.Reflection;
 using TR.Connectors.Api.Auth;
-using TR.Connectors.Api.Contexts;
 using TR.Connectors.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);

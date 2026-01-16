@@ -10,7 +10,7 @@ public interface IConnector
     IEnumerable<UserProperty> GetUserProperties(string userLogin);
     bool IsUserExists(string userLogin);
     void UpdateUserProperties(IEnumerable<UserProperty> properties, string userLogin);
-    IEnumerable<Permission> GetAllPermissions();
+    IEnumerable<Right> GetAllPermissions();
     void AddUserPermissions(string userLogin, IEnumerable<string> rightIds);
     void RemoveUserPermissions(string userLogin, IEnumerable<string> rightIds);
     IEnumerable<string> GetUserPermissions(string userLogin);

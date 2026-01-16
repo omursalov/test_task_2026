@@ -5,6 +5,9 @@ using TR.Connectors.Api.Responses;
 
 namespace WebApplication1.Controllers
 {
+    /// <summary>
+    /// Use it for get access token (bearer)
+    /// </summary>
     [ApiController]
     [Route("api/v1")]
     public class LoginController : ControllerBase

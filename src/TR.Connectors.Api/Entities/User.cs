@@ -5,13 +5,14 @@ public sealed class User
     public Guid Id { get; set; }
     public string Login { get; set; }
     public string HashPassword { get; set; }
-    public IEnumerable<UserProperty> Properties { get; set; }
+    public IList<UserProperty> Properties { get; set; }
     public string Status { get; set; }
 
     public User()
     {
         Id = Guid.NewGuid();
         Status = "Unlock";
+        Properties = new List<UserProperty>();
     }
 
     public User(string login, string hashPassword) : this()
@@ -20,6 +21,5 @@ public sealed class User
             throw new Exception(string.IsNullOrWhiteSpace(login) ? "login" : "password");
         HashPassword = hashPassword;
         Login = login;
-        Properties = Array.Empty<UserProperty>();
     }
 }

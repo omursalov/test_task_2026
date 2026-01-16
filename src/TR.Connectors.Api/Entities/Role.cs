@@ -6,17 +6,22 @@
         public string Name { get; set; }
         public string Description { get; set; }
 
+        /// <summary>
+        /// Related to User
+        /// </summary>
+        public string Login { get; set; }
+
         public Role()
         {
             Id = Guid.NewGuid();
         }
 
-        public Role(string id, string name, string description) : this()
+        public Role(string name, string login, string? description = null) : this()
         {
-            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(id))
-                throw new Exception(string.IsNullOrWhiteSpace(name) ? "name" : "id");
-            //Id = id;
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(login))
+                throw new Exception(string.IsNullOrWhiteSpace(name) ? "name" : "login");
             Name = name;
+            Login = login;
             Description = description;
         }
     }

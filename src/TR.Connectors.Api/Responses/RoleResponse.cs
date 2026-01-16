@@ -6,6 +6,11 @@
         public bool success { get; set; }
         public object errorText { get; set; }
         public int count { get; set; }
+
+        public RoleResponse()
+        {
+            data = new List<RoleResponseData>();
+        }
     }
 
     public class RoleResponseData
@@ -14,11 +19,4 @@
         public string name { get; set; }
         public string corporatePhoneNumber { get; set; }
     }
-
-    /*public class RightResponseData
-    {
-        public int id { get; set; }
-        public string name { get; set; }
-        public object users { get; set; }
-    }*/
 }

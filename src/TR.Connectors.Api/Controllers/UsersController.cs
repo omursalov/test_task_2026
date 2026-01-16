@@ -36,11 +36,16 @@ namespace TR.Connectors.Api.Controllers
                 var bytes = mySHA256.ComputeHash(Encoding.UTF8.GetBytes(request.password));
                 var hashPassword = Encoding.UTF8.GetString(bytes);
                 await _userContext.Users.AddAsync(new User(request.login, hashPassword));
-                _userContext.SaveChanges();
+                await _userContext.SaveChangesAsync();
                 return HttpStatusCode.OK;
             }
         }
 
+        /// <summary>
+        /// Get all properties of user
+        /// </summary>
+        /// <param name="userLogin">userLogin</param>
+        /// <returns>UserPropertyResponse</returns>
         [HttpGet("~/api/v1/users/{userLogin?}")]
         public async Task<UserPropertyResponse> GetPropertiesAsync(string? userLogin)
         {
@@ -67,12 +72,6 @@ namespace TR.Connectors.Api.Controllers
                     status = user.Status
                 }
             };
-        }
-
-        [HttpPost("roles")]
-        public async Task<TokenResponse> RolesAsync()
-        {
-            return null;
         }
 
         [HttpPost("Rights")]

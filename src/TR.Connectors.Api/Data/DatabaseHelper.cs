@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using TR.Connectors.Api.Contexts;
 
 namespace TR.Connectors.Api.Data
@@ -10,7 +9,6 @@ namespace TR.Connectors.Api.Data
         {
             typeof(UserContext),
             typeof(RoleContext),
-            typeof(PermissionContext),
             typeof(RightsContext)
         };
 
@@ -18,7 +16,7 @@ namespace TR.Connectors.Api.Data
         {
             foreach (var type in _dbContextTypes)
             {
-                serviceCollection.AddTransient(type);
+                serviceCollection.AddTransient(type, type);
             }
         }
 
