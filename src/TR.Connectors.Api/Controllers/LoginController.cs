@@ -1,8 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 using TR.Connectors.Api.Auth;
 using TR.Connectors.Api.Requests;
 using TR.Connectors.Api.Responses;
@@ -21,22 +17,18 @@ namespace WebApplication1.Controllers
         }
 
         /// <summary>
-        /// Авторизация
+        /// Auth
         /// </summary>
         /// <param name="request">LoginRequest</param>
         /// <returns>TokenResponse</returns>
         [HttpPost("login")]
         public async Task<TokenResponse> LoginAsync(LoginRequest request)
-        {
-            var token = JwtSecurity.CreateToken(_configuration, request.login);
-
-            return new TokenResponse
+            => new TokenResponse
             {
                 data = new TokenResponseData
                 {
-                    access_token = token
+                    access_token = JwtSecurity.CreateToken(_configuration, request.login)
                 }
             };
-        }
     }
 }

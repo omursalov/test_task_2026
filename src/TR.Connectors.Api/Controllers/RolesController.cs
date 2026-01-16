@@ -1,12 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TR.Connectors.Api.Contexts;
-using TR.Connectors.Api.Requests;
 using TR.Connectors.Api.Responses;
 
 namespace WebApplication1.Controllers
 {
-    //[Authorize]
+    [Authorize]
     [ApiController]
     [Route("api/v1/roles")]
     public class RolesController : ControllerBase
@@ -19,12 +19,11 @@ namespace WebApplication1.Controllers
         }
 
         /// <summary>
-        /// Авторизация
+        /// Get all
         /// </summary>
-        /// <param name="request">LoginRequest</param>
-        /// <returns>TokenResponse</returns>
-        [HttpPost("all")]
-        public async Task<RoleResponse> AllAsync(LoginRequest request)
+        /// <returns>RoleResponse</returns>
+        [HttpGet("all")]
+        public async Task<RoleResponse> AllAsync()
         {
             var roles = await _roleContext.Roles.ToListAsync();
             return new RoleResponse

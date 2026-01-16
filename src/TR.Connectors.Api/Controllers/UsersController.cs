@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.IO;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -9,7 +8,6 @@ using TR.Connectors.Api.Contexts;
 using TR.Connectors.Api.Entities;
 using TR.Connectors.Api.Requests;
 using TR.Connectors.Api.Responses;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TR.Connectors.Api.Controllers
 {
@@ -25,6 +23,11 @@ namespace TR.Connectors.Api.Controllers
             _userContext = userContext;
         }
 
+        /// <summary>
+        /// Create user
+        /// </summary>
+        /// <param name="request">CreateUserRequest</param>
+        /// <returns>HttpStatusCode 200 OK if success</returns>
         [HttpPost("create")]
         public async Task<HttpStatusCode> Create(CreateUserRequest request)
         {
@@ -36,6 +39,34 @@ namespace TR.Connectors.Api.Controllers
                 _userContext.SaveChanges();
                 return HttpStatusCode.OK;
             }
+        }
+
+        [HttpGet("~/api/v1/users/{userLogin?}")]
+        public async Task<UserPropertyResponse> GetPropertiesAsync(string? userLogin)
+        {
+            var user = await _userContext.Users
+                .Where(x => x.Login == userLogin)
+                .FirstOrDefaultAsync();
+            
+            if (user == null)
+            {
+                return new UserPropertyResponse
+                {
+                    success = true,
+                    data = new UserPropertyData
+                    {
+                    }
+                };
+            }
+
+            return new UserPropertyResponse
+            {
+                success = true,
+                data = new UserPropertyData
+                {
+                    status = user.Status
+                }
+            };
         }
 
         [HttpPost("roles")]
@@ -50,6 +81,10 @@ namespace TR.Connectors.Api.Controllers
             return null;
         }
 
+        /// <summary>
+        /// Get all
+        /// </summary>
+        /// <returns>UserResponse</returns>
         [HttpGet("all")]
         public async Task<UserResponse> AllAsync()
         {

@@ -36,6 +36,10 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
+/*app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Users}/{id?}");*/
+
 app.MapControllers();
 
 app.Run();
