@@ -19,7 +19,7 @@ namespace TR.Connector
         private string token = "";
 
         //Пустой конструктор
-        public Connector() {}
+        public Connector() { }
 
         public void StartUp(string connectionString)
         {
@@ -43,7 +43,7 @@ namespace TR.Connector
             token = tokenResponse.data.access_token;
         }
 
-        public IDictionary<Guid, string> GetAllPermissions()
+        public IDictionary<Guid, string> GetAllRoles()
         {
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
@@ -91,44 +91,7 @@ namespace TR.Connector
             httpClient.BaseAddress = new Uri(url);
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-             //проверяем что пользователь не залочен.
-             var response = httpClient.GetAsync($"api/v1/users/all").Result;
-             var json = response.Content.ReadAsStringAsync().Result;
-             var userResponse = JsonConvert.DeserializeObject<UserResponse>(json);
-             var user = userResponse.data.FirstOrDefault(_ => _.login == userLogin);
-
-             if (user != null && user.status == "Lock")
-             {
-                Logger.Error($"Пользователь {userLogin} залочен.");
-                return;
-             }
-             //Назначаем права.
-             else if (user != null && user.status == "Unlock")
-             {
-                 foreach (var right in rights)
-                 {
-                     switch (right)
-                     {
-                        case "ItRole":
-                            httpClient.PutAsync($"api/v1/users/{userLogin}/add/role/{right}", null).Wait();
-                            break;
-                        case "RequestRight":
-                            httpClient.PutAsync($"api/v1/users/{userLogin}/add/right/{right}", null).Wait();
-                            break;
-                        default: 
-                            throw new Exception($"Тип доступа {right} не определен");
-                     }
-                 }
-             }
-        }
-
-        public void RemoveUserPermissions(string userLogin, IEnumerable<string> rights)
-        {
-            var httpClient = new HttpClient();
-            httpClient.BaseAddress = new Uri(url);
-            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-            //проверяем что пользователь не залочен.
+            // Проверяем что пользователь не залочен.
             var response = httpClient.GetAsync($"api/v1/users/all").Result;
             var json = response.Content.ReadAsStringAsync().Result;
             var userResponse = JsonConvert.DeserializeObject<UserResponse>(json);
@@ -139,8 +102,44 @@ namespace TR.Connector
                 Logger.Error($"Пользователь {userLogin} залочен.");
                 return;
             }
+            // Назначаем права.
+            else if (user != null && user.status == "Unlock")
+            {
+                foreach (var right in rights)
+                {
+                    switch (right)
+                    {
+                        case "ItRole":
+                            httpClient.PutAsync($"api/v1/users/{userLogin}/add/role/{right}", null).Wait();
+                            break;
+                        case "RequestRight":
+                            httpClient.PutAsync($"api/v1/users/{userLogin}/add/right/{right}", null).Wait();
+                            break;
+                        default:
+                            throw new Exception($"Тип доступа {right} не определен");
+                    }
+                }
+            }
+        }
 
-             //отзываем права.
+        public void RemoveUserPermissions(string userLogin, IEnumerable<string> rights)
+        {
+            var httpClient = new HttpClient();
+            httpClient.BaseAddress = new Uri(url);
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            // проверяем что пользователь не залочен.
+            var response = httpClient.GetAsync($"api/v1/users/all").Result;
+            var json = response.Content.ReadAsStringAsync().Result;
+            var userResponse = JsonConvert.DeserializeObject<UserResponse>(json);
+            var user = userResponse.data.FirstOrDefault(_ => _.login == userLogin);
+
+            if (user != null && user.status == "Lock")
+            {
+                Logger.Error($"Пользователь {userLogin} залочен.");
+                return;
+            }
+            // отзываем права.
             else if (user != null && user.status == "Unlock")
             {
                 foreach (var right in rights)
@@ -165,7 +164,7 @@ namespace TR.Connector
             var props = new List<Property>();
             foreach (var propertyInfo in new UserPropertyData().GetType().GetProperties())
             {
-                if(propertyInfo.Name == "login") continue;
+                if (propertyInfo.Name == "login") continue;
 
                 props.Add(new Property(propertyInfo.Name, propertyInfo.Name));
             }
@@ -231,7 +230,7 @@ namespace TR.Connector
             var userResponse = JsonConvert.DeserializeObject<UserResponse>(json);
             var user = userResponse.data.FirstOrDefault(_ => _.login == userLogin);
 
-            if(user != null) return true;
+            if (user != null) return true;
 
             return false;
         }
@@ -247,12 +246,17 @@ namespace TR.Connector
                 login = user.Login,
                 password = user.HashPassword,
 
-                lastName = user.Properties.FirstOrDefault(p => p.Name.Equals("lastName", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty,
-                firstName = user.Properties.FirstOrDefault(p => p.Name.Equals("firstName", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty,
-                middleName = user.Properties.FirstOrDefault(p => p.Name.Equals("middleName", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty,
+                lastName = user.Properties.FirstOrDefault(
+                    p => p.Name.Equals("lastName", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty,
+                firstName = user.Properties.FirstOrDefault(
+                    p => p.Name.Equals("firstName", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty,
+                middleName = user.Properties.FirstOrDefault(
+                    p => p.Name.Equals("middleName", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty,
 
-                telephoneNumber = user.Properties.FirstOrDefault(p => p.Name.Equals("telephoneNumber", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty,
-                isLead = bool.TryParse(user.Properties.FirstOrDefault(p => p.Name.Equals("isLead", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty, out bool isLeadValue)
+                telephoneNumber = user.Properties.FirstOrDefault(
+                    p => p.Name.Equals("telephoneNumber", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty,
+                isLead = bool.TryParse(user.Properties.FirstOrDefault(
+                    p => p.Name.Equals("isLead", StringComparison.OrdinalIgnoreCase))?.Value ?? string.Empty, out bool isLeadValue)
                     ? isLeadValue
                     : false,
 

@@ -10,12 +10,17 @@ public interface IConnector
     void CreateUser(User user);
     bool IsUserExists(string userLogin);
 
+    IList<string> GetAllRoles();
+    void AddUserRoles(string userLogin, params string[] roles);
+    void RemoveUserRoles(string userLogin, params string[] roles);
+    IList<string> GetUserRoles(string userLogin);
+
+    IList<string> GetAllRights();
+    void AddUserRights(string userLogin, params string[] rights);
+    void RemoveUserRights(string userLogin, params string[] rights);
+    IList<string> GetUserRights(string userLogin);
+
     IEnumerable<Property> GetAllProperties();
     IEnumerable<UserProperty> GetUserProperties(string userLogin);
     void UpdateUserProperties(IEnumerable<UserProperty> properties, string userLogin);
-
-    IDictionary<Guid, string> GetAllPermissions();
-    void AddUserPermissions(string userLogin, IEnumerable<string> rightIds);
-    void RemoveUserPermissions(string userLogin, IEnumerable<string> rightIds);
-    IDictionary<Guid, string> GetUserPermissions(string userLogin);
 }

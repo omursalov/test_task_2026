@@ -88,31 +88,46 @@ namespace TR.Connector.Tests
 
             var userRole = "ItRole";
             var userRight = "RequestRight";
-            _connector.AddUserPermissions(login, new List<string>() { userRole, userRight });
+            _connector.AddUserRoles(login, userRole);
+            _connector.AddUserRights(login, userRight);
 
-            var userPermissions = _connector.GetUserPermissions(login).ToList();
-            Assert.NotNull(userPermissions.FirstOrDefault(_ => _.Value.Contains(userRole)));
-            Assert.NotNull(userPermissions.FirstOrDefault(_ => _.Value.Contains(userRight)));
+            var items = _connector.GetUserRoles(login)
+                .Concat(_connector.GetUserRights(login))
+                .ToList();
 
-            _connector.RemoveUserPermissions(login, new List<string>() { userRole, userRight });
+            Assert.NotNull(items.FirstOrDefault(_ => _.Contains(userRole)));
+            Assert.NotNull(items.FirstOrDefault(_ => _.Contains(userRight)));
 
-            userPermissions = _connector.GetUserPermissions(login).ToList();
-            Assert.Null(userPermissions.FirstOrDefault(_ => _.Value.Contains(userRole)));
-            Assert.Null(userPermissions.FirstOrDefault(_ => _.Value.Contains(userRight)));
+            _connector.RemoveUserRoles(login, userRole);
+            _connector.RemoveUserRights(login, userRight);
+
+            items = _connector.GetUserRoles(login)
+                .Concat(_connector.GetUserRights(login))
+                .ToList();
+
+            Assert.Equal(0, items.Count);
         }
 
         [Fact, TestPriority(3)]
         public void GetAllPermissions_Ok()
         {
-            var permissions = _connector.GetAllPermissions().ToList();
+            var items = _connector.GetAllRoles()
+                .Concat(_connector.GetAllRights())
+                .ToList();
 
-            Assert.NotNull(permissions);
+            if (items.Count == 0)
+            {
+                _connector.AddUserRoles("Login39", "ITRole9");
+                _connector.AddUserRights("Login39", "RequestRight5");
+            }
 
-            var ItRole9 = permissions.FirstOrDefault(_ => _.Value == "ITRole9");
-            Assert.Equal("ItRole9", ItRole9.Value);
+            Assert.NotNull(items);
 
-            var RequestRight5 = permissions.FirstOrDefault(_ => _.Value == "RequestRight5");
-            Assert.Equal("RequestRight5", RequestRight5.Value);
+            var ItRole9 = items.FirstOrDefault(_ => _ == "ITRole9");
+            Assert.Equal("ItRole9", ItRole9);
+
+            var RequestRight5 = items.FirstOrDefault(_ => _ == "RequestRight5");
+            Assert.Equal("RequestRight5", RequestRight5);
         }
 
         [Fact, TestPriority(7)]
