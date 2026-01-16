@@ -1,6 +1,7 @@
-﻿using System.Reflection;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Reflection;
 using TR.Connectors.Api.Auth;
-using TR.Connectors.Api.Data;
+using TR.Connectors.Api.Contexts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,11 +18,14 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddAuthorization();
 builder.Services.AddBearerAuthentication(builder.Configuration);
 
-builder.Services.AddDbContexts();
+builder.Services.AddTransient<UserContext>();
 
 var app = builder.Build();
 
-DatabaseHelper.Migrate();
+using (var db = new UserContext())
+{
+    db.Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -33,10 +37,6 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
-/*app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Users}/{id?}");*/
 
 app.MapControllers();
 

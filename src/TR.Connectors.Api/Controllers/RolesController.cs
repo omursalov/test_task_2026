@@ -13,12 +13,10 @@ namespace WebApplication1.Controllers
     [Route("api/v1/roles")]
     public class RolesController : ControllerBase
     {
-        private RoleContext _roleContext;
         private UserContext _userContext;
 
-        public RolesController(RoleContext roleContext, UserContext userContext)
+        public RolesController(UserContext userContext)
         {
-            _roleContext = roleContext;
             _userContext = userContext;
         }
 
@@ -31,8 +29,8 @@ namespace WebApplication1.Controllers
         [HttpPut("~/api/v1/users/{userLogin?}/add/role/{roleName?}")]
         public async Task<HttpStatusCode> AddRoleAsync(string? userLogin, string? roleName)
         {
-            await _roleContext.Roles.AddAsync(new Role(roleName, userLogin));
-            await _roleContext.SaveChangesAsync();
+            await _userContext.Roles.AddAsync(new Role(roleName, userLogin));
+            await _userContext.SaveChangesAsync();
             return HttpStatusCode.OK;
         }
 
@@ -43,7 +41,7 @@ namespace WebApplication1.Controllers
         [HttpGet("~/api/v1/users/roles")]
         public async Task<RoleResponse> AllAsync()
         {
-            var roles = await _roleContext.Roles.ToListAsync();
+            var roles = await _userContext.Roles.ToListAsync();
             return new RoleResponse
             {
                 count = roles.Count,
@@ -70,7 +68,7 @@ namespace WebApplication1.Controllers
                 return new RoleResponse();
             }
 
-            var roles = await _roleContext.Roles.ToListAsync();
+            var roles = await _userContext.Roles.ToListAsync();
 
             return new RoleResponse
             {

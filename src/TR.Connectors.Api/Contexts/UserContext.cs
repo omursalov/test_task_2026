@@ -6,6 +6,8 @@ namespace TR.Connectors.Api.Contexts
     public class UserContext : DbContext
     {
         public DbSet<User> Users { get; set; }
+        public DbSet<Role> Roles { get; set; }
+        public DbSet<Right> Rights { get; set; }
 
         public UserContext()
         {
@@ -15,6 +17,11 @@ namespace TR.Connectors.Api.Contexts
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlite("Data Source=Data/Avanpost.db");
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<User>().HasKey(x => x.Id);
         }
     }
 }

@@ -13,12 +13,10 @@ namespace WebApplication1.Controllers
     [Route("api/v1")]
     public class RightsController : ControllerBase
     {
-        private RightsContext _rightsContext;
         private UserContext _userContext;
 
-        public RightsController(RightsContext rightsContext, UserContext userContext)
+        public RightsController(UserContext userContext)
         {
-            _rightsContext = rightsContext;
             _userContext = userContext;
         }
 
@@ -31,8 +29,8 @@ namespace WebApplication1.Controllers
         [HttpPut("~/api/v1/users/{userLogin?}/add/right/{rightName?}")]
         public async Task<HttpStatusCode> AddRightAsync(string? userLogin, string? rightName)
         {
-            await _rightsContext.Rights.AddAsync(new Right(rightName, userLogin));
-            await _rightsContext.SaveChangesAsync();
+            await _userContext.Rights.AddAsync(new Right(rightName, userLogin));
+            await _userContext.SaveChangesAsync();
             return HttpStatusCode.OK;
         }
 
@@ -43,7 +41,7 @@ namespace WebApplication1.Controllers
         [HttpGet("~/api/v1/users/rights")]
         public async Task<RightResponse> AllAsync()
         {
-            var roles = await _rightsContext.Rights.ToListAsync();
+            var roles = await _userContext.Rights.ToListAsync();
             return new RightResponse
             {
                 count = roles.Count,
@@ -70,7 +68,7 @@ namespace WebApplication1.Controllers
                 return new RightResponse();
             }
 
-            var rights = await _rightsContext.Rights.ToListAsync();
+            var rights = await _userContext.Rights.ToListAsync();
 
             return new RightResponse
             {

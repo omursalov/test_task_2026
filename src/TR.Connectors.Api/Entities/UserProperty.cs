@@ -1,21 +1,20 @@
-﻿namespace TR.Connectors.Api.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TR.Connectors.Api.Entities;
 
 public sealed class UserProperty
 {
+    [Key]
     public Guid Id { get; set; }
 
     public string Name { get; set; }
     public string Value { get; set; }
 
-    public UserProperty()
-    {
-        Id = Guid.NewGuid();
-    }
-
-    public UserProperty(string name, string value) : this()
+    public UserProperty(string name, string value)
     {
         if (string.IsNullOrEmpty(name))
             throw new Exception("name");
+
         Name = name;
         Value = value;
     }
