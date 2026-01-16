@@ -21,7 +21,7 @@ namespace WebApplication1.Controllers
         }
 
         /// <summary>
-        /// Add role to user
+        /// Add role
         /// </summary>
         /// <param name="userLogin">userLogin</param>
         /// <param name="roleName">roleName</param>
@@ -31,6 +31,27 @@ namespace WebApplication1.Controllers
         {
             await _userContext.Roles.AddAsync(new Role(roleName, userLogin));
             await _userContext.SaveChangesAsync();
+            return HttpStatusCode.OK;
+        }
+
+        /// <summary>
+        /// Drop role
+        /// </summary>
+        /// <param name="userLogin">userLogin</param>
+        /// <param name="roleName">roleName</param>
+        /// <returns>HttpStatusCode 200 OK if success</returns>
+        [HttpDelete("~/api/v1/users/{userLogin?}/drop/role/{roleName?}")]
+        public async Task<HttpStatusCode> DropRoleAsync(string? userLogin, string? roleName)
+        {
+            var role = await _userContext.Roles
+                .FirstOrDefaultAsync(x => x.Name == roleName && x.Login == userLogin);
+
+            if (role != null)
+            {
+                _userContext.Roles.Remove(role);
+                await _userContext.SaveChangesAsync();
+            }
+            
             return HttpStatusCode.OK;
         }
 
@@ -61,20 +82,12 @@ namespace WebApplication1.Controllers
         [HttpGet("~/api/v1/users/{userLogin}/roles")]
         public async Task<RoleResponse> GetAllByUserLoginAsync(string? userLogin)
         {
-            var user = await _userContext.Users.FirstOrDefaultAsync(x => x.Login == userLogin);
-
-            if (user == null)
-            {
-                return new RoleResponse();
-            }
-
             var roles = await _userContext.Roles.ToListAsync();
-
             return new RoleResponse
             {
                 count = roles.Count,
                 success = true,
-                data = roles.Where(x => user.Login == x.Login).Select(x => new RoleResponseData
+                data = roles.Where(x => userLogin == x.Login).Select(x => new RoleResponseData
                 {
                     id = x.Id,
                     name = x.Name

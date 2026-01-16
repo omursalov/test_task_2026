@@ -16,7 +16,7 @@ namespace TR.Connectors.Api.Contexts
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite("Data Source=Data/Avanpost.db");
+            optionsBuilder.UseSqlite("Data Source=Data/DB/Avanpost.db");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

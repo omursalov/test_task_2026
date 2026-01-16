@@ -2,6 +2,9 @@
 using System.Reflection;
 using TR.Connectors.Api.Auth;
 using TR.Connectors.Api.Contexts;
+using TR.Connectors.Api.Data;
+
+DataHelper.DeleteDB();
 
 var builder = WebApplication.CreateBuilder(args);
 
