@@ -135,6 +135,7 @@ namespace TR.Connector
                 Logger.Error($"Пользователь {userLogin} залочен.");
                 return;
             }
+
              //отзываем права.
             else if (user != null && user.status == "Unlock")
             {

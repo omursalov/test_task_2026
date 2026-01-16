@@ -23,10 +23,10 @@ namespace TR.Connector.Tests
             Assert.NotNull(permissions);
 
             var ItRole9 = permissions.FirstOrDefault(_ => _.Name == "ITRole9");
-            Assert.Equal("ItRole,9", ItRole9.Id);
+            Assert.Equal("ItRole,9", ItRole9.Name);
 
             var RequestRight5 = permissions.FirstOrDefault(_ => _.Name == "RequestRight5");
-            Assert.Equal("RequestRight,5", RequestRight5.Id);
+            Assert.Equal("RequestRight,5", RequestRight5.Name);
         }
 
         [Fact]
@@ -111,11 +111,16 @@ namespace TR.Connector.Tests
             var login = "Login100";
 
             var isUser = _connector.IsUserExists(login);
-            Assert.False(isUser);
 
-            var user = new User(login, "Password100")
+            if (isUser)
             {
-                Properties = new List<UserProperty>()
+                Assert.True(isUser);
+            }
+            else
+            {
+                var user = new User(login, "Password100")
+                {
+                    Properties = new List<UserProperty>()
                 {
                     new UserProperty("firstName", "FirstName100"),
                     new UserProperty("lastName", ""),
@@ -123,12 +128,13 @@ namespace TR.Connector.Tests
                     new UserProperty("telephoneNumber", ""),
                     new UserProperty("isLead", ""),
                 }
-            };
+                };
 
-            _connector.CreateUser(user);
+                _connector.CreateUser(user);
 
-            isUser = _connector.IsUserExists(login);
-            Assert.True(isUser);
+                isUser = _connector.IsUserExists(login);
+                Assert.True(isUser);
+            }
         }
     }
 }

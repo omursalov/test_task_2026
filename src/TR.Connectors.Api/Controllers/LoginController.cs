@@ -28,13 +28,13 @@ namespace WebApplication1.Controllers
         [HttpPost("login")]
         public async Task<TokenResponse> LoginAsync(LoginRequest request)
         {
-            var token = JwtSecurity.CreateToken(_configuration);
+            var token = JwtSecurity.CreateToken(_configuration, request.login);
 
             return new TokenResponse
             {
                 data = new TokenResponseData
                 {
-                    access_token = "sdfsdfdf"
+                    access_token = token
                 }
             };
         }

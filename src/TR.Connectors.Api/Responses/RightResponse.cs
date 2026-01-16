@@ -10,7 +10,7 @@
 
     public class RightResponseData
     {
-        public int id { get; set; }
+        public Guid id { get; set; }
         public string name { get; set; }
         public object users { get; set; }
     }

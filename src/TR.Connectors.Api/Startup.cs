@@ -1,7 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 using TR.Connectors.Api.Auth;
 using TR.Connectors.Api.Contexts;
+using TR.Connectors.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,14 +19,11 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddAuthorization();
 builder.Services.AddBearerAuthentication(builder.Configuration);
 
-builder.Services.AddTransient<UserContext>();
+builder.Services.AddDbContexts();
 
 var app = builder.Build();
 
-using (var db = new UserContext())
-{
-    db.Database.Migrate();
-}
+DatabaseHelper.Migrate();
 
 if (app.Environment.IsDevelopment())
 {

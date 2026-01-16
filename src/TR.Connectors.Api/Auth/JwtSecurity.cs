@@ -6,11 +6,11 @@ namespace TR.Connectors.Api.Auth
 {
     public static class JwtSecurity
     {
-        public static string CreateToken(IConfiguration configuration)
+        public static string CreateToken(IConfiguration configuration, string login)
         {
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.Name, "")
+                new Claim(ClaimTypes.Name, login)
             };
 
             var jwt = new JwtSecurityToken(

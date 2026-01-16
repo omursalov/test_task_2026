@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Net;
 using System.Security.Cryptography;
@@ -12,7 +13,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TR.Connectors.Api.Controllers
 {
-    //[Authorize]
+    [Authorize]
     [ApiController]
     [Route("api/v1/users")]
     public class UsersController : ControllerBase
@@ -24,11 +25,6 @@ namespace TR.Connectors.Api.Controllers
             _userContext = userContext;
         }
 
-        /// <summary>
-        /// Создать user
-        /// </summary>
-        /// <param name="request">CreateUSerDTO</param>
-        /// <returns>Task</returns>
         [HttpPost("create")]
         public async Task<HttpStatusCode> Create(CreateUserRequest request)
         {
@@ -42,37 +38,33 @@ namespace TR.Connectors.Api.Controllers
             }
         }
 
-        /// <summary>
-        /// Авторизация
-        /// </summary>
-        /// <param name="request">LoginRequest</param>
-        /// <returns>TokenResponse</returns>
         [HttpPost("roles")]
         public async Task<TokenResponse> RolesAsync()
         {
             return null;
         }
 
-        /// <summary>
-        /// Авторизация
-        /// </summary>
-        /// <param name="request">LoginRequest</param>
-        /// <returns>TokenResponse</returns>
         [HttpPost("Rights")]
         public async Task<TokenResponse> RightsAsync()
         {
             return null;
         }
 
-        /// <summary>
-        /// Авторизация
-        /// </summary>
-        /// <param name="request">LoginRequest</param>
-        /// <returns>TokenResponse</returns>
-        [HttpPost("all")]
-        public async Task<TokenResponse> AllAsync()
+        [HttpGet("all")]
+        public async Task<UserResponse> AllAsync()
         {
-            return null;
+            var users = await _userContext.Users.ToListAsync();
+            return new UserResponse
+            {
+                count = users.Count,
+                success = true,
+                data = users.Select(x => new UserResponseData
+                {
+                    Id = x.Id,
+                    login = x.Login,
+                    status = x.Status
+                }).ToList()
+            };
         }
     }
 }
