@@ -31,6 +31,11 @@ namespace TR.Connectors.Api.Controllers
         [HttpPost("create")]
         public async Task<HttpStatusCode> Create(CreateUserRequest request)
         {
+            if (!(await _userContext.Users.AnyAsync(x => x.Login == request.login)))
+            {
+                return HttpStatusCode.OK;
+            }
+
             using (var mySHA256 = SHA256.Create())
             {
                 var bytes = mySHA256.ComputeHash(Encoding.UTF8.GetBytes(request.password));

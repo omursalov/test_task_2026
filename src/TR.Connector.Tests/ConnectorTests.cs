@@ -28,26 +28,21 @@ namespace TR.Connector.Tests
         {
             var login = "Login100";
 
-            var isUser = _connector.IsUserExists(login);
-
-            if (!isUser)
+            var user = new User(login, "Password100")
             {
-                var user = new User(login, "Password100")
+                Properties = new List<UserProperty>()
                 {
-                    Properties = new List<UserProperty>()
-                    {
-                        new UserProperty("firstName", "FirstName100"),
-                        new UserProperty("lastName", ""),
-                        new UserProperty("middleName", ""),
-                        new UserProperty("telephoneNumber", ""),
-                        new UserProperty("isLead", ""),
-                    }
-                };
+                    new UserProperty("firstName", "FirstName100"),
+                    new UserProperty("lastName", ""),
+                    new UserProperty("middleName", ""),
+                    new UserProperty("telephoneNumber", ""),
+                    new UserProperty("isLead", ""),
+                }
+            };
 
-                _connector.CreateUser(user);
+            _connector.CreateUser(user);
 
-                isUser = _connector.IsUserExists(login);
-            }
+            var isUser = _connector.IsUserExists(login);
 
             Assert.True(isUser);
         }
@@ -59,30 +54,25 @@ namespace TR.Connector.Tests
         /// Удаление роли и права.
         /// </summary>
         [Fact, TestPriority(2)]
-        public void Add_Drop_Permissions_Ok()
+        public void Add_Drop_Roles_And_Rights_Ok()
         {
             var login = "Login7";
 
-            var isUser = _connector.IsUserExists(login);
-
-            if (!isUser)
+            var user = new User(login, "Login7")
             {
-                var user = new User(login, "Login7")
+                Properties = new List<UserProperty>()
                 {
-                    Properties = new List<UserProperty>()
-                    {
-                        new UserProperty("firstName", "FirstName7"),
-                        new UserProperty("lastName", ""),
-                        new UserProperty("middleName", ""),
-                        new UserProperty("telephoneNumber", ""),
-                        new UserProperty("isLead", ""),
-                    }
-                };
+                    new UserProperty("firstName", "FirstName7"),
+                    new UserProperty("lastName", ""),
+                    new UserProperty("middleName", ""),
+                    new UserProperty("telephoneNumber", ""),
+                    new UserProperty("isLead", ""),
+                }
+            };
 
-                _connector.CreateUser(user);
+            _connector.CreateUser(user);
 
-                isUser = _connector.IsUserExists(login);
-            }
+            var isUser = _connector.IsUserExists(login);
 
             Assert.True(isUser);
 
@@ -109,8 +99,23 @@ namespace TR.Connector.Tests
         }
 
         [Fact, TestPriority(3)]
-        public void GetAllPermissions_Ok()
+        public void Get_All_Roles_And_Rights_Ok()
         {
+            var login = "Login39";
+
+            var user = new User(login, "Login39")
+            {
+                Properties = new List<UserProperty>
+                {
+                }
+            };
+
+            _connector.CreateUser(user);
+
+            var isUser = _connector.IsUserExists(login);
+
+            Assert.True(isUser);
+
             var items = _connector.GetAllRoles()
                 .Concat(_connector.GetAllRights())
                 .ToList();

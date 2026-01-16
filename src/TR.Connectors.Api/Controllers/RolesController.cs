@@ -26,11 +26,15 @@ namespace WebApplication1.Controllers
         /// <param name="userLogin">userLogin</param>
         /// <param name="roleName">roleName</param>
         /// <returns>HttpStatusCode 200 OK if success</returns>
-        [HttpPut("~/api/v1/users/{userLogin?}/add/role/{roleName?}")]
+        [HttpPut("~/api/v1/users/{userLogin?}/add/roles/{roleName?}")]
         public async Task<HttpStatusCode> AddRoleAsync(string? userLogin, string? roleName)
         {
-            await _userContext.Roles.AddAsync(new Role(roleName, userLogin));
-            await _userContext.SaveChangesAsync();
+            if (!(await _userContext.Roles.AnyAsync(x => x.Name == roleName && x.Login == userLogin)))
+            {
+                await _userContext.Roles.AddAsync(new Role(roleName, userLogin));
+                await _userContext.SaveChangesAsync();
+            }
+            
             return HttpStatusCode.OK;
         }
 
@@ -40,7 +44,7 @@ namespace WebApplication1.Controllers
         /// <param name="userLogin">userLogin</param>
         /// <param name="roleName">roleName</param>
         /// <returns>HttpStatusCode 200 OK if success</returns>
-        [HttpDelete("~/api/v1/users/{userLogin?}/drop/role/{roleName?}")]
+        [HttpDelete("~/api/v1/users/{userLogin?}/drop/roles/{roleName?}")]
         public async Task<HttpStatusCode> DropRoleAsync(string? userLogin, string? roleName)
         {
             var role = await _userContext.Roles

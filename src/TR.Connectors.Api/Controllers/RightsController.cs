@@ -26,11 +26,15 @@ namespace WebApplication1.Controllers
         /// <param name="userLogin">userLogin</param>
         /// <param name="rightName">rightName</param>
         /// <returns>HttpStatusCode 200 OK if success</returns>
-        [HttpPut("~/api/v1/users/{userLogin?}/add/right/{rightName?}")]
+        [HttpPut("~/api/v1/users/{userLogin?}/add/rights/{rightName?}")]
         public async Task<HttpStatusCode> AddRightAsync(string? userLogin, string? rightName)
         {
-            await _userContext.Rights.AddAsync(new Right(rightName, userLogin));
-            await _userContext.SaveChangesAsync();
+            if (!(await _userContext.Rights.AnyAsync(x => x.Name == rightName && x.Login == userLogin)))
+            {
+                await _userContext.Rights.AddAsync(new Right(rightName, userLogin));
+                await _userContext.SaveChangesAsync();
+            }
+
             return HttpStatusCode.OK;
         }
 
@@ -60,7 +64,7 @@ namespace WebApplication1.Controllers
         /// <param name="userLogin">userLogin</param>
         /// <param name="rightName">rightName</param>
         /// <returns>HttpStatusCode 200 OK if success</returns>
-        [HttpDelete("~/api/v1/users/{userLogin?}/drop/right/{rightName?}")]
+        [HttpDelete("~/api/v1/users/{userLogin?}/drop/rights/{rightName?}")]
         public async Task<HttpStatusCode> DropRightAsync(string? userLogin, string? rightName)
         {
             var right = await _userContext.Rights
