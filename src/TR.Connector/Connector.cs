@@ -1,6 +1,6 @@
-﻿using System.Net.Http.Headers;
+﻿using Newtonsoft.Json;
+using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json;
 using TR.Connectors.Api.Entities;
 using TR.Connectors.Api.Interfaces;
 using TR.Connectors.Api.Requests;
@@ -36,9 +36,10 @@ namespace TR.Connector
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
             var body = new { login, password };
-            var content = new StringContent(JsonSerializer.Serialize(body), UnicodeEncoding.UTF8, "application/json");
+            var content = new StringContent(JsonConvert.SerializeObject(body), UnicodeEncoding.UTF8, "application/json");
             var response = httpClient.PostAsync("api/v1/login", content).Result;
-            var tokenResponse = JsonSerializer.Deserialize<TokenResponse>(response.Content.ReadAsStringAsync().Result);
+            var json = response.Content.ReadAsStringAsync().Result;
+            var tokenResponse = JsonConvert.DeserializeObject<TokenResponse>(json);
             token = tokenResponse.data.access_token;
         }
 
@@ -50,13 +51,15 @@ namespace TR.Connector
 
             //Получаем ИТРоли
             var response = httpClient.GetAsync("api/v1/roles/all").Result;
-            var itRoleResponse = JsonSerializer.Deserialize<RoleResponse>(response.Content.ReadAsStringAsync().Result);
+            var json = response.Content.ReadAsStringAsync().Result;
+            var itRoleResponse = JsonConvert.DeserializeObject<RoleResponse>(json);
             var itRolePermissions =
                 itRoleResponse.data.Select(_ => new Right($"ItRole,{_.id}", _.name, _.corporatePhoneNumber));
 
             //Получаем права
             response = httpClient.GetAsync("api/v1/rights/all").Result;
-            var RightResponse = JsonSerializer.Deserialize<RoleResponse>(response.Content.ReadAsStringAsync().Result);
+            json = response.Content.ReadAsStringAsync().Result;
+            var RightResponse = JsonConvert.DeserializeObject<RoleResponse>(json);
             var RightPermissions = RightResponse.data.Select(_ =>
                 new Right($"RequestRight,{_.id}", _.name, _.corporatePhoneNumber));
 
@@ -71,12 +74,13 @@ namespace TR.Connector
 
             //Получаем ИТРоли
             var response = httpClient.GetAsync($"api/v1/users/{userLogin}/roles").Result;
-            var itRoleResponse = JsonSerializer.Deserialize<UserRoleResponse>(response.Content.ReadAsStringAsync().Result);
+            var json = response.Content.ReadAsStringAsync().Result;
+            var itRoleResponse = JsonConvert.DeserializeObject<UserRoleResponse>(json);
             var result1 = itRoleResponse.data.Select(_ => $"ItRole,{_.id}").ToList();
 
             //Получаем права
             response = httpClient.GetAsync($"api/v1/users/{userLogin}/rights").Result;
-            var RightResponse = JsonSerializer.Deserialize<UserRoleResponse>(response.Content.ReadAsStringAsync().Result);
+            var RightResponse = JsonConvert.DeserializeObject<UserRoleResponse>(response.Content.ReadAsStringAsync().Result);
             var result2 = RightResponse.data.Select(_ => $"RequestRight,{_.id}").ToList();
 
             return result1.Concat(result2).ToList();
@@ -90,7 +94,8 @@ namespace TR.Connector
 
              //проверяем что пользователь не залочен.
              var response = httpClient.GetAsync($"api/v1/users/all").Result;
-             var userResponse = JsonSerializer.Deserialize<UserResponse>(response.Content.ReadAsStringAsync().Result);
+             var json = response.Content.ReadAsStringAsync().Result;
+             var userResponse = JsonConvert.DeserializeObject<UserResponse>(json);
              var user = userResponse.data.FirstOrDefault(_ => _.login == userLogin);
 
              if (user != null && user.status == "Lock")
@@ -126,7 +131,8 @@ namespace TR.Connector
 
             //проверяем что пользователь не залочен.
             var response = httpClient.GetAsync($"api/v1/users/all").Result;
-            var userResponse = JsonSerializer.Deserialize<UserResponse>(response.Content.ReadAsStringAsync().Result);
+            var json = response.Content.ReadAsStringAsync().Result;
+            var userResponse = JsonConvert.DeserializeObject<UserResponse>(json);
             var user = userResponse.data.FirstOrDefault(_ => _.login == userLogin);
 
             if (user != null && user.status == "Lock")
@@ -174,7 +180,8 @@ namespace TR.Connector
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             var response = httpClient.GetAsync($"api/v1/users/{userLogin}").Result;
-            var userResponse = JsonSerializer.Deserialize<UserPropertyResponse>(response.Content.ReadAsStringAsync().Result);
+            var json = response.Content.ReadAsStringAsync().Result;
+            var userResponse = JsonConvert.DeserializeObject<UserPropertyResponse>(json);
 
             var user = userResponse.data ?? throw new NullReferenceException($"Пользователь {userLogin} не найден");
 
@@ -192,7 +199,8 @@ namespace TR.Connector
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             var response = httpClient.GetAsync($"api/v1/users/{userLogin}").Result;
-            var userResponse = JsonSerializer.Deserialize<UserPropertyResponse>(response.Content.ReadAsStringAsync().Result);
+            var json = response.Content.ReadAsStringAsync().Result;
+            var userResponse = JsonConvert.DeserializeObject<UserPropertyResponse>(json);
 
             var user = userResponse.data ?? throw new NullReferenceException($"Пользователь {userLogin} не найден");
             if (user.status == "Lock")
@@ -209,7 +217,7 @@ namespace TR.Connector
                 }
             }
 
-            var content = new StringContent(JsonSerializer.Serialize(user), UnicodeEncoding.UTF8, "application/json");
+            var content = new StringContent(JsonConvert.SerializeObject(user), UnicodeEncoding.UTF8, "application/json");
             httpClient.PutAsync("api/v1/users/edit", content).Wait();
         }
 
@@ -220,7 +228,8 @@ namespace TR.Connector
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             var response = httpClient.GetAsync($"api/v1/users/all").Result;
-            var userResponse = JsonSerializer.Deserialize<UserResponse>(response.Content.ReadAsStringAsync().Result);
+            var json = response.Content.ReadAsStringAsync().Result;
+            var userResponse = JsonConvert.DeserializeObject<UserResponse>(json);
             var user = userResponse.data.FirstOrDefault(_ => _.login == userLogin);
 
             if(user != null) return true;
@@ -251,7 +260,7 @@ namespace TR.Connector
                 status = string.Empty
             };
 
-            var content = new StringContent(JsonSerializer.Serialize(newUser), UnicodeEncoding.UTF8, "application/json");
+            var content = new StringContent(JsonConvert.SerializeObject(newUser), UnicodeEncoding.UTF8, "application/json");
             httpClient.PostAsync("api/v1/users/create", content).Wait();
         }
     }

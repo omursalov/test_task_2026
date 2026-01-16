@@ -61,7 +61,7 @@ namespace WebApplication1.Controllers
         [HttpGet("~/api/v1/users/{userLogin}/rights")]
         public async Task<RightResponse> GetAllByUserLoginAsync(string? userLogin)
         {
-            var user = await _userContext.Users.FirstOrDefaultAsync();
+            var user = await _userContext.Users.FirstOrDefaultAsync(x => x.Login == userLogin);
 
             if (user == null)
             {

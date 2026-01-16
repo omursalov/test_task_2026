@@ -74,12 +74,6 @@ namespace TR.Connectors.Api.Controllers
             };
         }
 
-        [HttpPost("Rights")]
-        public async Task<TokenResponse> RightsAsync()
-        {
-            return null;
-        }
-
         /// <summary>
         /// Get all
         /// </summary>
