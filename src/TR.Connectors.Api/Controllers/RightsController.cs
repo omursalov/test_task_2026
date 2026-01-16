@@ -21,7 +21,7 @@ namespace WebApplication1.Controllers
         }
 
         /// <summary>
-        /// Add right to user
+        /// Add right
         /// </summary>
         /// <param name="userLogin">userLogin</param>
         /// <param name="rightName">rightName</param>
@@ -55,26 +55,39 @@ namespace WebApplication1.Controllers
         }
 
         /// <summary>
+        /// Drop right
+        /// </summary>
+        /// <param name="userLogin">userLogin</param>
+        /// <param name="rightName">rightName</param>
+        /// <returns>HttpStatusCode 200 OK if success</returns>
+        [HttpDelete("~/api/v1/users/{userLogin?}/drop/right/{rightName?}")]
+        public async Task<HttpStatusCode> DropRightAsync(string? userLogin, string? rightName)
+        {
+            var right = await _userContext.Rights
+                .FirstOrDefaultAsync(x => x.Name == rightName && x.Login == userLogin);
+
+            if (right != null)
+            {
+                _userContext.Rights.Remove(right);
+                await _userContext.SaveChangesAsync();
+            }
+
+            return HttpStatusCode.OK;
+        }
+
+        /// <summary>
         /// Get user rights
         /// </summary>
         /// <returns>RightResponse</returns>
         [HttpGet("~/api/v1/users/{userLogin}/rights")]
         public async Task<RightResponse> GetAllByUserLoginAsync(string? userLogin)
         {
-            var user = await _userContext.Users.FirstOrDefaultAsync(x => x.Login == userLogin);
-
-            if (user == null)
-            {
-                return new RightResponse();
-            }
-
             var rights = await _userContext.Rights.ToListAsync();
-
             return new RightResponse
             {
                 count = rights.Count,
                 success = true,
-                data = rights.Where(x => user.Login == x.Login).Select(x => new RightResponseData
+                data = rights.Where(x => userLogin == x.Login).Select(x => new RightResponseData
                 {
                     id = x.Id,
                     name = x.Name
