@@ -116,57 +116,64 @@ namespace TR.Connector.Tests
 
             Assert.True(isUser);
 
+            _connector.AddUserRoles("Login39", "ITRole9");
+            _connector.AddUserRights("Login39", "RequestRight5");
+
             var items = _connector.GetAllRoles()
                 .Concat(_connector.GetAllRights())
                 .ToList();
 
-            if (items.Count == 0)
-            {
-                _connector.AddUserRoles("Login39", "ITRole9");
-                _connector.AddUserRights("Login39", "RequestRight5");
-            }
-
             Assert.NotNull(items);
 
             var ItRole9 = items.FirstOrDefault(_ => _ == "ITRole9");
-            Assert.Equal("ItRole9", ItRole9);
+            Assert.Equal("ITRole9", ItRole9);
 
             var RequestRight5 = items.FirstOrDefault(_ => _ == "RequestRight5");
             Assert.Equal("RequestRight5", RequestRight5);
         }
 
-        [Fact, TestPriority(7)]
-        public void GetAllProperties_Ok()
+        [Fact, TestPriority(4)]
+        public void Get_Update_User_Properties_Ok()
         {
-            var allProperties = _connector.GetAllProperties();
+            var login = "Login89";
 
-            Assert.NotNull(allProperties);
-            Assert.NotNull(allProperties.FirstOrDefault(_ => _.Name.Contains("isLead")));
-        }
+            var user = new User(login, "Password100")
+            {
+                Properties = new List<UserProperty>()
+                {
+                    new UserProperty("firstName", "FirstName100"),
+                    new UserProperty("lastName", ""),
+                    new UserProperty("middleName", ""),
+                    new UserProperty("telephoneNumber", "777"),
+                    new UserProperty("isLead", ""),
+                }
+            };
 
-        [Fact, TestPriority(8)]
-        public void Get_UpdateUserProperties_Ok()
-        {
-            var login = "Login3";
+            _connector.CreateUser(user);
+
             var userProperties = _connector.GetUserProperties(login);
             Assert.NotNull(userProperties);
 
-            Assert.Equal("FirstName3", userProperties.FirstOrDefault(_ => _.Name == "firstName").Value);
-            Assert.Equal("TelephoneNumber3", userProperties.FirstOrDefault(_ => _.Name == "telephoneNumber").Value);
+            Assert.Equal("FirstName100", userProperties.FirstOrDefault(_ => _.Key == "firstName").Value);
+            Assert.Equal("777", userProperties.FirstOrDefault(_ => _.Key == "telephoneNumber").Value);
 
             var userProps = new List<UserProperty>()
             {
                 new UserProperty("firstName", "FirstName13"),
                 new UserProperty("telephoneNumber", "TelephoneNumber13"),
             };
-            _connector.UpdateUserProperties(userProps, login);
 
+            _connector.UpdateUserProperties(new Dictionary<string, string>
+            {
+                { "firstName", "FirstName13" },
+                { "telephoneNumber", "TelephoneNumber13" }
+            }, login);
 
             userProperties = _connector.GetUserProperties(login);
             Assert.NotNull(userProperties);
 
-            Assert.Equal("FirstName13", userProperties.FirstOrDefault(_ => _.Name == "firstName").Value);
-            Assert.Equal("TelephoneNumber13", userProperties.FirstOrDefault(_ => _.Name == "telephoneNumber").Value);
+            Assert.Equal("FirstName13", userProperties.FirstOrDefault(_ => _.Key == "firstName").Value);
+            Assert.Equal("TelephoneNumber13", userProperties.FirstOrDefault(_ => _.Key == "telephoneNumber").Value);
         }
     }
 }

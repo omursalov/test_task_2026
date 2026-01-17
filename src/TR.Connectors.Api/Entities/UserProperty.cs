@@ -10,12 +10,16 @@ public sealed class UserProperty
     public string Name { get; set; }
     public string Value { get; set; }
 
-    public UserProperty(string name, string value)
+    public string UserLogin { get; set; }
+
+    public UserProperty(string name, string value, string? userLogin = null)
     {
         if (string.IsNullOrEmpty(name))
             throw new Exception("name");
 
         Name = name;
         Value = value;
+
+        UserLogin = userLogin;
     }
 }

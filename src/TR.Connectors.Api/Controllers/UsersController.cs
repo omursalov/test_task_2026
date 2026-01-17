@@ -2,16 +2,17 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
+using System.Runtime.Intrinsics.Arm;
 using System.Security.Cryptography;
 using System.Text;
 using TR.Connectors.Api.Contexts;
 using TR.Connectors.Api.Entities;
+using TR.Connectors.Api.Helpers;
 using TR.Connectors.Api.Requests;
 using TR.Connectors.Api.Responses;
 
 namespace TR.Connectors.Api.Controllers
 {
-    [Authorize]
     [ApiController]
     [Route("api/v1/users")]
     public class UsersController : ControllerBase
@@ -24,25 +25,48 @@ namespace TR.Connectors.Api.Controllers
         }
 
         /// <summary>
-        /// Create user
+        /// Create user.
+        /// Without auth. 
         /// </summary>
         /// <param name="request">CreateUserRequest</param>
         /// <returns>HttpStatusCode 200 OK if success</returns>
         [HttpPost("create")]
         public async Task<HttpStatusCode> Create(CreateUserRequest request)
         {
-            if (!(await _userContext.Users.AnyAsync(x => x.Login == request.login)))
+            if (await _userContext.Users.AnyAsync(x => x.Login == request.login))
             {
                 return HttpStatusCode.OK;
             }
 
-            using (var mySHA256 = SHA256.Create())
+            var hashPass = PassHelper.GetHash(request.password);
+
+            var user = new User(request.login, hashPass);
+
+            _userContext.Properties.Add(new UserProperty("firstName", request.firstName, user.Login));
+            _userContext.Properties.Add(new UserProperty("status", request.status, user.Login));
+            _userContext.Properties.Add(new UserProperty("telephoneNumber", request.telephoneNumber, user.Login));
+            _userContext.Properties.Add(new UserProperty("isLead", ParseHelper.BoolToString(request.isLead), user.Login));
+            _userContext.Properties.Add(new UserProperty("lastName", request.lastName, user.Login));
+            _userContext.Properties.Add(new UserProperty("middleName", request.middleName, user.Login));
+            _userContext.Properties.Add(new UserProperty("login", request.login, user.Login));
+
+            await _userContext.Users.AddAsync(user);
+            await _userContext.SaveChangesAsync();
+
+            return HttpStatusCode.OK;
+        }
+
+        /// <summary>
+        /// Edit user properties
+        /// </summary>
+        /// <param name="request">EditUserPropertiesRequest</param>
+        /// <returns>HttpStatusCode 200 OK if success</returns>
+        [HttpPut("edit")]
+        public async Task Edit(EditUserPropertiesRequest request)
+        {
+            if (await _userContext.Users.AnyAsync(x => x.Login == request.login))
             {
-                var bytes = mySHA256.ComputeHash(Encoding.UTF8.GetBytes(request.password));
-                var hashPassword = Encoding.UTF8.GetString(bytes);
-                await _userContext.Users.AddAsync(new User(request.login, hashPassword));
-                await _userContext.SaveChangesAsync();
-                return HttpStatusCode.OK;
+                var prop = _userContext.Properties.FirstOrDefaultAsync();
             }
         }
 
@@ -51,18 +75,22 @@ namespace TR.Connectors.Api.Controllers
         /// </summary>
         /// <param name="userLogin">userLogin</param>
         /// <returns>UserPropertyResponse</returns>
+        [Authorize]
         [HttpGet("~/api/v1/users/{userLogin?}")]
         public async Task<UserPropertyResponse> GetPropertiesAsync(string? userLogin)
         {
             var user = await _userContext.Users
                 .Where(x => x.Login == userLogin)
                 .FirstOrDefaultAsync();
-            
+
+            user.Properties = _userContext.Properties.Where(x => x.UserLogin == userLogin).ToList();
+
             if (user == null)
             {
                 return new UserPropertyResponse
                 {
-                    success = true,
+                    success = false,
+                    errorText = "Not found..",
                     data = new UserPropertyData
                     {
                     }
@@ -74,7 +102,13 @@ namespace TR.Connectors.Api.Controllers
                 success = true,
                 data = new UserPropertyData
                 {
-                    status = user.Status
+                    firstName = user.Properties.FirstOrDefault(x => x.Name == "firstName")?.Value,
+                    isLead = ParseHelper.StringToBool(user.Properties.FirstOrDefault(x => x.Name == "isLead")?.Value),
+                    lastName = user.Properties.FirstOrDefault(x => x.Name == "lastName")?.Value,
+                    middleName = user.Properties.FirstOrDefault(x => x.Name == "middleName")?.Value,
+                    login = user.Properties.FirstOrDefault(x => x.Name == "login")?.Value,
+                    status = user.Properties.FirstOrDefault(x => x.Name == "status")?.Value,
+                    telephoneNumber = user.Properties.FirstOrDefault(x => x.Name == "telephoneNumber")?.Value,
                 }
             };
         }
@@ -83,6 +117,7 @@ namespace TR.Connectors.Api.Controllers
         /// Get all
         /// </summary>
         /// <returns>UserResponse</returns>
+        [Authorize]
         [HttpGet("all")]
         public async Task<UserResponse> AllAsync()
         {

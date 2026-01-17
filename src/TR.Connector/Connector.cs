@@ -2,6 +2,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using TR.Connectors.Api.Entities;
+using TR.Connectors.Api.Helpers;
 using TR.Connectors.Api.Interfaces;
 using TR.Connectors.Api.Requests;
 using TR.Connectors.Api.Responses;
@@ -27,10 +28,23 @@ namespace TR.Connector
             Logger.Debug("Строка подключения: " + connectionString);
             foreach (var item in connectionString.Split(';'))
             {
-                if (item.StartsWith("url")) url = item.Split('=')[1];
-                if (item.StartsWith("login")) login = item.Split('=')[1];
-                if (item.StartsWith("password")) password = item.Split('=')[1];
+                if (item.StartsWith("url")) 
+                    url = item.Split('=')[1];
+                if (item.StartsWith("login"))
+                    login = item.Split('=')[1];
+                if (item.StartsWith("password"))
+                    password = item.Split('=')[1];
             }
+
+            // Создаем пользователя.
+            var user = new User(login, password)
+            {
+                Properties = new List<UserProperty>()
+                {
+                    new UserProperty("isLead", "false"),
+                }
+            };
+            CreateUser(user);
 
             // Проходим аунтификацию на сервере.
             var httpClient = new HttpClient();
@@ -259,19 +273,7 @@ namespace TR.Connector
         #endregion
 
         #region Properties
-        public IEnumerable<Property> GetAllProperties()
-        {
-            var props = new List<Property>();
-            foreach (var propertyInfo in new UserPropertyData().GetType().GetProperties())
-            {
-                if (propertyInfo.Name == "login") continue;
-
-                props.Add(new Property(propertyInfo.Name, propertyInfo.Name));
-            }
-            return props;
-        }
-
-        public IEnumerable<UserProperty> GetUserProperties(string userLogin)
+        public IDictionary<string, string> GetUserProperties(string userLogin)
         {
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
@@ -286,11 +288,19 @@ namespace TR.Connector
             if (user.status == "Lock")
                 throw new Exception($"Невозможно получить свойства, пользователь {userLogin} залочен");
 
-            return user.GetType().GetProperties()
-                .Select(_ => new UserProperty(_.Name, _.GetValue(user) as string));
+            return new Dictionary<string, string>
+            {
+                { "lastName", userResponse.data.lastName },
+                { "firstName", userResponse.data.firstName },
+                { "middleName", userResponse.data.middleName },
+                { "telephoneNumber", userResponse.data.telephoneNumber },
+                { "isLead", ParseHelper.BoolToString(userResponse.data.isLead) },
+                { "login", userResponse.data.login },
+                { "status", userResponse.data.status }
+            };
         }
 
-        public void UpdateUserProperties(IEnumerable<UserProperty> properties, string userLogin)
+        public void UpdateUserProperties(IDictionary<string, string> properties, string userLogin)
         {
             var httpClient = new HttpClient();
             httpClient.BaseAddress = new Uri(url);
@@ -303,17 +313,6 @@ namespace TR.Connector
             var user = userResponse.data ?? throw new NullReferenceException($"Пользователь {userLogin} не найден");
             if (user.status == "Lock")
                 throw new Exception($"Невозможно обновить свойства, пользователь {userLogin} залочен");
-
-            foreach (var property in properties)
-            {
-                foreach (var userProp in user.GetType().GetProperties())
-                {
-                    if (property.Name == userProp.Name)
-                    {
-                        userProp.SetValue(user, property.Value);
-                    }
-                }
-            }
 
             var content = new StringContent(JsonConvert.SerializeObject(user), UnicodeEncoding.UTF8, "application/json");
             httpClient.PutAsync("api/v1/users/edit", content).Wait();

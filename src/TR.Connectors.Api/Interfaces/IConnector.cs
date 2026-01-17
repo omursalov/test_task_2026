@@ -27,8 +27,7 @@ public interface IConnector
     #endregion
 
     #region Properties
-    IEnumerable<Property> GetAllProperties();
-    IEnumerable<UserProperty> GetUserProperties(string userLogin);
-    void UpdateUserProperties(IEnumerable<UserProperty> properties, string userLogin);
+    IDictionary<string, string> GetUserProperties(string userLogin);
+    void UpdateUserProperties(IDictionary<string, string> properties, string userLogin);
     #endregion
 }

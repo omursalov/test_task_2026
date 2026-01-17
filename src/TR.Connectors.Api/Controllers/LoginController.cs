@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TR.Connectors.Api.Auth;
+using TR.Connectors.Api.Contexts;
+using TR.Connectors.Api.Helpers;
 using TR.Connectors.Api.Requests;
 using TR.Connectors.Api.Responses;
 
@@ -13,10 +15,12 @@ namespace WebApplication1.Controllers
     public class LoginController : ControllerBase
     {
         private IConfiguration _configuration;
+        private UserContext _userContext;
 
-        public LoginController(IConfiguration configuration)
+        public LoginController(IConfiguration configuration, UserContext userContext)
         {
             _configuration = configuration;
+            _userContext = userContext;
         }
 
         /// <summary>
@@ -27,10 +31,27 @@ namespace WebApplication1.Controllers
         [HttpPost("login")]
         public async Task<TokenResponse> LoginAsync(LoginRequest request)
         {
-            var login = _configuration["Authentication:Login"];
-            var pass = _configuration["Authentication:Pass"];
+            var user = _userContext.Users.FirstOrDefault(x => x.Login == request.login);
 
-            if (request.login == login && request.password == pass)
+            if (user == null)
+            {
+                return new TokenResponse
+                {
+                    success = false,
+                    errorText = "No user.."
+                };
+            }
+
+            if (user.Status == "Lock")
+            {
+                return new TokenResponse
+                {
+                    success = false,
+                    errorText = "User is locked.."
+                };
+            }
+
+            if (request.login == user.Login && PassHelper.GetHash(request.password) == user.HashPassword)
             {
                 return new TokenResponse
                 {

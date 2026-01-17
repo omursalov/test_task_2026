@@ -2,8 +2,7 @@
 using System.Reflection;
 using TR.Connectors.Api.Auth;
 using TR.Connectors.Api.Contexts;
-using TR.Connectors.Api.Data;
-using TR.Connectors.Api.Entities;
+using TR.Connectors.Api.Helpers;
 
 DataHelper.DeleteDB();
 

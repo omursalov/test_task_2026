@@ -1,10 +1,10 @@
-﻿namespace TR.Connectors.Api.Data
+﻿namespace TR.Connectors.Api.Helpers
 {
     public static class DataHelper
     {
         public static void DeleteDB()
         {
-            System.IO.DirectoryInfo di = new DirectoryInfo("Data/DB");
+            DirectoryInfo di = new DirectoryInfo("Data/DB");
 
             foreach (FileInfo file in di.GetFiles())
             {
