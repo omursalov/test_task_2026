@@ -114,8 +114,9 @@ namespace TR.Connectors.Api.Controllers
                 {
                     if (dict.ContainsKey(existUserProp.Name) && dict[existUserProp.Name] != existUserProp.Value)
                     {
-                        existUserProp.Value = dict[existUserProp.Name];
-                        await _userContext.Properties.AddAsync(existUserProp);
+                        await _userContext.Properties
+                            .Where(x => x.Id == existUserProp.Id)
+                            .ExecuteUpdateAsync(x => x.SetProperty(x => x.Value, dict[existUserProp.Name]));
                     }
                 }
 

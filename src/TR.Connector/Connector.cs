@@ -332,6 +332,7 @@ namespace TR.Connector
             if (user.status == "Lock")
                 throw new Exception($"Невозможно обновить свойства, пользователь {userLogin} залочен");
 
+            user.Merge(properties);
             var content = new StringContent(JsonConvert.SerializeObject(user), UnicodeEncoding.UTF8, "application/json");
             httpClient.PutAsync("api/v1/users/edit", content).Wait();
         }

@@ -1,8 +1,6 @@
 ﻿using System.Reflection;
-using TR.Connectors.Api.Contexts;
 using TR.Connectors.Api.Entities;
 using TR.Connectors.Api.Responses;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TR.Connectors.Api.Helpers
 {
@@ -34,7 +32,7 @@ namespace TR.Connectors.Api.Helpers
             return result;
         }
 
-        public static UserPropertyData Merge(UserPropertyData current, IDictionary<string, string> values)
+        public static void Merge(this UserPropertyData current, IDictionary<string, string> values)
         {
             var result = new UserPropertyData();
 
@@ -51,13 +49,11 @@ namespace TR.Connectors.Api.Helpers
                         var val = propValue.ToString();
                         if (item.Value != val)
                         {
-                            
+                            prop.SetValue(current, item.Value);
                         }
                     }
                 }
             }
-
-            return result;
         }
 
         public static IList<UserProperty> GetProperties(string userLogin, UserPropertyData data)
