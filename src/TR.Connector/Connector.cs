@@ -47,14 +47,7 @@ namespace TR.Connector
             CreateUser(user);
 
             // Проходим аунтификацию на сервере.
-            var httpClient = new HttpClient();
-            httpClient.BaseAddress = new Uri(url);
-            var body = new { login, password };
-            var content = new StringContent(JsonConvert.SerializeObject(body), UnicodeEncoding.UTF8, "application/json");
-            var response = httpClient.PostAsync("api/v1/login", content).Result;
-            var json = response.Content.ReadAsStringAsync().Result;
-            var tokenResponse = JsonConvert.DeserializeObject<TokenResponse>(json);
-            token = tokenResponse.data.access_token;
+            token = GetAuthToken(login, password);
         }
 
         #region Users
@@ -104,6 +97,30 @@ namespace TR.Connector
 
             var content = new StringContent(JsonConvert.SerializeObject(newUser), UnicodeEncoding.UTF8, "application/json");
             httpClient.PostAsync("api/v1/users/create", content).Wait();
+        }
+
+        public void LockUser(string userLogin)
+        {
+            var httpClient = new HttpClient();
+            httpClient.BaseAddress = new Uri(url);
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var content = new StringContent(JsonConvert.SerializeObject(new
+            {
+                login = userLogin
+            }), UnicodeEncoding.UTF8, "application/json");
+            httpClient.PostAsync("api/v1/users/lock", content).Wait();
+        }
+
+        public string? GetAuthToken(string login, string password)
+        {
+            var httpClient = new HttpClient();
+            httpClient.BaseAddress = new Uri(url);
+            var body = new { login, password };
+            var content = new StringContent(JsonConvert.SerializeObject(body), UnicodeEncoding.UTF8, "application/json");
+            var response = httpClient.PostAsync("api/v1/login", content).Result;
+            var json = response.Content.ReadAsStringAsync().Result;
+            var tokenResponse = JsonConvert.DeserializeObject<TokenResponse>(json);
+            return tokenResponse?.data?.access_token;
         }
         #endregion
 
@@ -288,16 +305,7 @@ namespace TR.Connector
             if (user.status == "Lock")
                 throw new Exception($"Невозможно получить свойства, пользователь {userLogin} залочен");
 
-            return new Dictionary<string, string>
-            {
-                { "lastName", userResponse.data.lastName },
-                { "firstName", userResponse.data.firstName },
-                { "middleName", userResponse.data.middleName },
-                { "telephoneNumber", userResponse.data.telephoneNumber },
-                { "isLead", ParseHelper.BoolToString(userResponse.data.isLead) },
-                { "login", userResponse.data.login },
-                { "status", userResponse.data.status }
-            };
+            return UserPropertyHelper.GetDict(userResponse.data);
         }
 
         public void UpdateUserProperties(IDictionary<string, string> properties, string userLogin)

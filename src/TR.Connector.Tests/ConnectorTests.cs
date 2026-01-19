@@ -157,12 +157,6 @@ namespace TR.Connector.Tests
             Assert.Equal("FirstName100", userProperties.FirstOrDefault(_ => _.Key == "firstName").Value);
             Assert.Equal("777", userProperties.FirstOrDefault(_ => _.Key == "telephoneNumber").Value);
 
-            var userProps = new List<UserProperty>()
-            {
-                new UserProperty("firstName", "FirstName13"),
-                new UserProperty("telephoneNumber", "TelephoneNumber13"),
-            };
-
             _connector.UpdateUserProperties(new Dictionary<string, string>
             {
                 { "firstName", "FirstName13" },
@@ -174,6 +168,33 @@ namespace TR.Connector.Tests
 
             Assert.Equal("FirstName13", userProperties.FirstOrDefault(_ => _.Key == "firstName").Value);
             Assert.Equal("TelephoneNumber13", userProperties.FirstOrDefault(_ => _.Key == "telephoneNumber").Value);
+        }
+
+        [Fact, TestPriority(5)]
+        public void Lock_User_Ok()
+        {
+            var login = "Login56";
+            var password = "test123test";
+
+            var user = new User(login, password)
+            {
+                Properties = new List<UserProperty>()
+                {
+                    new UserProperty("isLead", "false"),
+                }
+            };
+
+            _connector.CreateUser(user);
+
+            var token = _connector.GetAuthToken(login, password);
+
+            Assert.NotNull(token);
+
+            _connector.LockUser(login);
+
+            token = _connector.GetAuthToken(login, password);
+
+            Assert.Null(token);
         }
     }
 }

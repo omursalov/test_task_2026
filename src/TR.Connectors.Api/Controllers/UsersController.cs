@@ -42,16 +42,34 @@ namespace TR.Connectors.Api.Controllers
 
             var user = new User(request.login, hashPass);
 
-            _userContext.Properties.Add(new UserProperty("firstName", request.firstName, user.Login));
-            _userContext.Properties.Add(new UserProperty("status", request.status, user.Login));
-            _userContext.Properties.Add(new UserProperty("telephoneNumber", request.telephoneNumber, user.Login));
-            _userContext.Properties.Add(new UserProperty("isLead", ParseHelper.BoolToString(request.isLead), user.Login));
-            _userContext.Properties.Add(new UserProperty("lastName", request.lastName, user.Login));
-            _userContext.Properties.Add(new UserProperty("middleName", request.middleName, user.Login));
-            _userContext.Properties.Add(new UserProperty("login", request.login, user.Login));
+            foreach (var prop in UserPropertyHelper.GetProperties(request.login, request))
+            {
+                _userContext.Properties.Add(prop);
+            }
 
             await _userContext.Users.AddAsync(user);
             await _userContext.SaveChangesAsync();
+
+            return HttpStatusCode.OK;
+        }
+
+        /// <summary>
+        /// Lock user
+        /// </summary>
+        /// <param name="request">LockUserRequest</param>
+        /// <returns>HttpStatusCode 200 OK if success</returns>
+        [HttpPost("lock")]
+        public async Task<HttpStatusCode> Lock(LockUserRequest request)
+        {
+            var user = await _userContext.Users
+                .Where(x => x.Login == request.login)
+                .FirstOrDefaultAsync();
+
+            if (user != null)
+            {
+                await _userContext.Users.ExecuteUpdateAsync(x => x.SetProperty(x => x.Status, "Lock"));
+                await _userContext.SaveChangesAsync();
+            }
 
             return HttpStatusCode.OK;
         }
@@ -66,7 +84,19 @@ namespace TR.Connectors.Api.Controllers
         {
             if (await _userContext.Users.AnyAsync(x => x.Login == request.login))
             {
-                var prop = _userContext.Properties.FirstOrDefaultAsync();
+                var dict = UserPropertyHelper.GetDict(request);
+                var existUserProps = await _userContext.Properties.Where(x => x.UserLogin == request.login).ToListAsync();
+                
+                foreach (var existUserProp in existUserProps)
+                {
+                    if (dict.ContainsKey(existUserProp.Name) && dict[existUserProp.Name] != existUserProp.Value)
+                    {
+                        existUserProp.Value = dict[existUserProp.Name];
+                        await _userContext.Properties.AddAsync(existUserProp);
+                    }
+                }
+
+                await _userContext.SaveChangesAsync();
             }
         }
 
@@ -100,16 +130,7 @@ namespace TR.Connectors.Api.Controllers
             return new UserPropertyResponse
             {
                 success = true,
-                data = new UserPropertyData
-                {
-                    firstName = user.Properties.FirstOrDefault(x => x.Name == "firstName")?.Value,
-                    isLead = ParseHelper.StringToBool(user.Properties.FirstOrDefault(x => x.Name == "isLead")?.Value),
-                    lastName = user.Properties.FirstOrDefault(x => x.Name == "lastName")?.Value,
-                    middleName = user.Properties.FirstOrDefault(x => x.Name == "middleName")?.Value,
-                    login = user.Properties.FirstOrDefault(x => x.Name == "login")?.Value,
-                    status = user.Properties.FirstOrDefault(x => x.Name == "status")?.Value,
-                    telephoneNumber = user.Properties.FirstOrDefault(x => x.Name == "telephoneNumber")?.Value,
-                }
+                data = UserPropertyHelper.Get(user.Properties)
             };
         }
 

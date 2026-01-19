@@ -10,6 +10,8 @@ public interface IConnector
     #region Users
     void CreateUser(User user);
     bool IsUserExists(string userLogin);
+    void LockUser(string userLogin);
+    string GetAuthToken(string userLogin, string password);
     #endregion
 
     #region Roles
