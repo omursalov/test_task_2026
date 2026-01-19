@@ -171,7 +171,7 @@ namespace TR.Connector.Tests
         }
 
         [Fact, TestPriority(5)]
-        public void Lock_User_Ok()
+        public void Lock_User_And_Remove_Ok()
         {
             var login = "Login56";
             var password = "test123test";
@@ -195,6 +195,12 @@ namespace TR.Connector.Tests
             token = _connector.GetAuthToken(login, password);
 
             Assert.Null(token);
+
+            _connector.RemoveUser(login);
+
+            var isUser = _connector.IsUserExists(login);
+
+            Assert.False(isUser);
         }
     }
 }

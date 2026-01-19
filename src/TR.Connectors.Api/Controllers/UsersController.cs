@@ -67,7 +67,30 @@ namespace TR.Connectors.Api.Controllers
 
             if (user != null)
             {
-                await _userContext.Users.ExecuteUpdateAsync(x => x.SetProperty(x => x.Status, "Lock"));
+                await _userContext.Users
+                    .Where(x => x.Login == user.Login)
+                    .ExecuteUpdateAsync(x => x.SetProperty(x => x.Status, "Lock"));
+                await _userContext.SaveChangesAsync();
+            }
+
+            return HttpStatusCode.OK;
+        }
+
+        /// <summary>
+        /// Remove user
+        /// </summary>
+        /// <param name="userLogin">User login</param>
+        /// <returns>HttpStatusCode 200 OK if success</returns>
+        [HttpDelete("~/api/v1/users/{userLogin?}/remove")]
+        public async Task<HttpStatusCode> Remove(string? userLogin)
+        {
+            var user = await _userContext.Users
+                .Where(x => x.Login == userLogin)
+                .FirstOrDefaultAsync();
+
+            if (user != null)
+            {
+                _userContext.Users.Remove(user);
                 await _userContext.SaveChangesAsync();
             }
 

@@ -51,7 +51,7 @@ namespace TR.Connectors.Api.Helpers
                         var val = propValue.ToString();
                         if (item.Value != val)
                         {
-                            // result
+                            
                         }
                     }
                 }

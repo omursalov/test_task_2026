@@ -12,6 +12,7 @@ public interface IConnector
     bool IsUserExists(string userLogin);
     void LockUser(string userLogin);
     string GetAuthToken(string userLogin, string password);
+    void RemoveUser(string userLogin);
     #endregion
 
     #region Roles

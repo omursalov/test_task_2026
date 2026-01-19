@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using System.Data;
 using System.Net.Http.Headers;
 using System.Text;
 using TR.Connectors.Api.Entities;
@@ -62,7 +63,8 @@ namespace TR.Connector
             var userResponse = JsonConvert.DeserializeObject<UserResponse>(json);
             var user = userResponse.data.FirstOrDefault(_ => _.login == userLogin);
 
-            if (user != null) return true;
+            if (user != null) 
+                return true;
 
             return false;
         }
@@ -109,6 +111,14 @@ namespace TR.Connector
                 login = userLogin
             }), UnicodeEncoding.UTF8, "application/json");
             httpClient.PostAsync("api/v1/users/lock", content).Wait();
+        }
+
+        public void RemoveUser(string userLogin)
+        {
+            var httpClient = new HttpClient();
+            httpClient.BaseAddress = new Uri(url);
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            httpClient.DeleteAsync($"api/v1/users/{userLogin}/remove").Wait();
         }
 
         public string? GetAuthToken(string login, string password)
